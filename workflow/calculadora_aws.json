@@ -1,0 +1,103 @@
+{
+  "name": "calculadora_aws",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "operaciones_aws",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "42c8b3f4-be10-4ad5-b621-e194ac43e2bd",
+      "name": "Webhook",
+      "webhookId": "cbf0dbe4-8306-48ea-8952-cbb248b060b4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://54.160.76.83:5000/resolver",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "operacion",
+              "value": "={{ $json[\"body\"][\"operacion\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -176,
+        -16
+      ],
+      "id": "f981d542-e580-48ee-a725-821037de3dbf",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CALL spInsOperacion(\n  '{{ $node[\"Webhook\"].json[\"headers\"][\"cf-connecting-ip\"] }}',\n  '{{ $node[\"Webhook\"].json[\"body\"][\"operacion\"] }}',\n  '{{ $json[\"resultado\"] }}'\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        112,
+        -16
+      ],
+      "id": "d7babb69-1777-4ba6-91c8-df1bd9bcb1fc",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "mySql": {
+          "id": "v6jpQh3oCKACkjk6",
+          "name": "MySQL account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "066db75c-60ae-46ce-abd9-72002385d84c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "245c632999529132095ddab8fbfd45ebd0e91044e86205279143c2ac9ed387a1"
+  },
+  "id": "z6GSkbQMemr2n3rs",
+  "tags": []
+}
